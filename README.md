@@ -27,7 +27,7 @@ The project is built with Python and Kivy, with a clean separation between app l
 ## Key Features
 - Real-time conversion between Ukrainian and US QWERTY layouts.
 - Local secure password generation with entropy-aware output.
-- One-tap clipboard actions with quick visual feedback.
+- One-tap clipboard actions with quick visual feedback, Android 13+ sensitive-content flagging (hidden from clipboard previews), and 60-second auto-clear if unchanged.
 - Android-native styling with rounded surfaces, consistent button sizing, and keyboard-aware resizing.
 - 100% local processing — no telemetry, no analytics, no cloud dependency.
 - Open-source release under GNU GPLv3.

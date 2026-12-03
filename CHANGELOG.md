@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - Extended `.gitignore`: keystores, logs, archives, pytest cache.
 
+### Fixed
+- Copy button label no longer sticks on "Copied!" after rapid taps.
+
+### Security
+- Copied text is flagged sensitive on Android 13+ (hidden from clipboard previews) and auto-cleared after 60 s if unchanged.
+
 ## [0.1.32] - 2026-08-16
 
 ### Fixed

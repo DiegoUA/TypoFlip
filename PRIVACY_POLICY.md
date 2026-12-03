@@ -19,7 +19,7 @@ All functions—including keyboard layout conversion, password generation, clipb
 The Application does not require internet access, host any remote backend servers, or integrate third-party advertising, tracking, or telemetry SDKs.
 
 ### 4. Clipboard Operations
-When you use the copy-to-clipboard feature, text is passed only to your operating system's native clipboard manager for direct use by you.
+When you use the copy-to-clipboard feature, text is passed only to your operating system's native clipboard manager for direct use by you. On Android 13+, copied text is flagged as sensitive so it is hidden from system clipboard previews, and the clipboard is automatically cleared after 60 seconds if its contents remain unchanged.
 
 ---
 

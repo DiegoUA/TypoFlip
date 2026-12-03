@@ -5,12 +5,15 @@ from kivy.core.clipboard import Clipboard
 from kivy.clock import Clock
 from kivy.metrics import dp
 from kivy.core.window import Window
-from kivy.utils import platform as kivy_platform
+from kivy.utils import platform, platform as kivy_platform
 
 from kivy.logger import Logger
 
 from engines.layout_converter import LayoutConverterEngine
 from theme import MaterialButton, MaterialTextInput, MaterialTheme, ThemeManager
+
+COPY_LABEL = 'Copy to Clipboard'
+CLIPBOARD_CLEAR_SECONDS = 60
 
 # Android 16 style: let the system manage safe-area and resize with keyboard.
 ThemeManager.set_mode('dark')
@@ -83,6 +86,9 @@ class AndroidInsetsWatcher:
 
 
 class TypoFlipApp(App):
+    _reset_event = None
+    _clear_event = None
+
     def build(self):
         self.title = 'TypoFlip - Layout Converter'
         self.converter = LayoutConverterEngine()
@@ -173,16 +179,76 @@ class TypoFlipApp(App):
 
     def copy_to_clipboard(self, instance):
         text = self.output_field.text or ''
-        Clipboard.copy(text)
-        original = self.copy_btn.text
+        if not text:
+            return
+        self._copy_text(text)
         self.copy_btn.text = 'Copied!'
-        Clock.schedule_once(lambda dt: setattr(self.copy_btn, 'text', original), 1.5)
+        if self._reset_event is not None:
+            self._reset_event.cancel()
+        self._reset_event = Clock.schedule_once(self._reset_copy_label, 1.5)
+        if self._clear_event is not None:
+            self._clear_event.cancel()
+        self._clear_event = Clock.schedule_once(
+            lambda dt: self._clear_clipboard(text), CLIPBOARD_CLEAR_SECONDS
+        )
+
+    def _reset_copy_label(self, dt):
+        self._reset_event = None
+        self.copy_btn.text = COPY_LABEL
+
+    def _copy_text(self, text):
+        if platform == 'android':
+            try:
+                from jnius import autoclass
+                PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                ClipData = autoclass('android.content.ClipData')
+                Context = autoclass('android.content.Context')
+                Version = autoclass('android.os.Build$VERSION')
+                PersistableBundle = autoclass('android.os.PersistableBundle')
+                cm = PythonActivity.mActivity.getSystemService(Context.CLIPBOARD_SERVICE)
+                clip = ClipData.newPlainText('TypoFlip', text)
+                if Version.SDK_INT >= 33:
+                    extras = PersistableBundle()
+                    extras.putBoolean('android.content.extra.IS_SENSITIVE', True)
+                    clip.getDescription().setExtras(extras)
+                cm.setPrimaryClip(clip)
+                return
+            except Exception:
+                Logger.exception('TypoFlip: sensitive clipboard failed, using fallback')
+        Clipboard.copy(text)
+
+    def _clear_clipboard(self, text):
+        self._clear_event = None
+        try:
+            if platform == 'android':
+                from jnius import autoclass
+                PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                ClipData = autoclass('android.content.ClipData')
+                Context = autoclass('android.content.Context')
+                Version = autoclass('android.os.Build$VERSION')
+                activity = PythonActivity.mActivity
+                cm = activity.getSystemService(Context.CLIPBOARD_SERVICE)
+                clip = cm.getPrimaryClip()
+                if clip is not None and clip.getItemCount() > 0:
+                    current = clip.getItemAt(0).coerceToText(activity)
+                    if current is not None and current.toString() != text:
+                        return  # user copied something else; leave it
+                if Version.SDK_INT >= 28:
+                    cm.clearPrimaryClip()
+                else:
+                    cm.setPrimaryClip(ClipData.newPlainText('', ''))
+            elif Clipboard.paste() == text:
+                Clipboard.copy('')
+        except Exception:
+            Logger.exception('TypoFlip: clipboard auto-clear failed')
 
     def clear_input(self, instance):
         self.input_field.text = ''
         self.output_field.text = ''
-        if self.copy_btn.text != 'Copy to Clipboard':
-            self.copy_btn.text = 'Copy to Clipboard'
+        if self._reset_event is not None:
+            self._reset_event.cancel()
+            self._reset_event = None
+        self.copy_btn.text = COPY_LABEL
 
 
 if __name__ == '__main__':
