@@ -16,3 +16,12 @@ bin/
 .DS_Store
 Thumbs.db
 .aider*
+
+# Keystores, secrets, logs, archives & test cache
+*.keystore
+*.jks
+*.p12
+local.properties
+*.log
+*.zip
+.pytest_cache/

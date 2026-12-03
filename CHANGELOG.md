@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Extended `.gitignore`: keystores, logs, archives, pytest cache.
+
 ## [0.1.32] - 2026-08-16
 
 ### Fixed
