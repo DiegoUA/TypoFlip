@@ -40,8 +40,8 @@ Have you ever typed a full sentence only to realize the keyboard layout was wron
 • No ads, no tracking, no analytics, and no third-party SDKs.
 • Text conversion, password generation, and clipboard actions stay entirely on-device.
 
-🌐 Transparent & Open Source
-TypoFlip is fully open-source and licensed under the GNU GPLv3. You can inspect the source code and verify our practices anytime on GitHub:
+🌐 Transparent & Source-Available
+TypoFlip is source-available and licensed under PolyForm Noncommercial 1.0.0 (free for noncommercial use). You can inspect the source code and verify our practices anytime on GitHub:
 https://github.com/DiegoUA/TypoFlip
 
 ---

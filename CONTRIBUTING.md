@@ -32,4 +32,4 @@ Pull requests
 - Assign reviewers and link any relevant issues.
 
 License
-- By contributing you agree that your contributions will be licensed under the project's GPLv3 license.
+- By contributing you agree that your contributions will be licensed under the project's PolyForm Noncommercial 1.0.0 license, and that by submitting a contribution you grant the author the right to use and relicense it, including commercially.

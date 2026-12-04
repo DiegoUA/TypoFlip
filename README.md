@@ -1,9 +1,9 @@
 # TypoFlip 🔄
 
 [![CI](https://github.com/DiegoUA/TypoFlip/actions/workflows/build.yml/badge.svg)](https://github.com/DiegoUA/TypoFlip/actions)
-[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
 
-Privacy-first, open-source keyboard layout converter and text utility for Android and desktop. TypoFlip keeps the workflow local, fast, and easy to trust — all conversion, generation, and clipboard actions happen on-device.
+Privacy-first, source-available keyboard layout converter and text utility for Android and desktop. TypoFlip keeps the workflow local, fast, and easy to trust — all conversion, generation, and clipboard actions happen on-device.
 
 Table of Contents
 - [Overview](#overview)
@@ -30,7 +30,7 @@ The project is built with Python and Kivy, with a clean separation between app l
 - One-tap clipboard actions with quick visual feedback, Android 13+ sensitive-content flagging (hidden from clipboard previews), and 60-second auto-clear if unchanged.
 - Android-native styling with rounded surfaces, consistent button sizing, and keyboard-aware resizing.
 - 100% local processing — no telemetry, no analytics, no cloud dependency.
-- Open-source release under GNU GPLv3.
+- Source-available release under PolyForm Noncommercial 1.0.0.
 
 ## Installation
 
@@ -98,7 +98,7 @@ TypoFlip/
 ├── PRIVACY_POLICY.md              # local-processing privacy terms
 ├── PLAY_STORE_LISTING.md          # app-store listing draft
 ├── CHANGELOG.md                   # release notes
-├── LICENSE                        # GNU GPLv3
+├── LICENSE                        # PolyForm Noncommercial 1.0.0
 └── README.md                      # project overview
 ```
 
@@ -145,7 +145,9 @@ TypoFlip does not collect, transmit, or sell personal data. All text conversion,
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+This project is licensed under PolyForm Noncommercial 1.0.0 (SPDX: `PolyForm-Noncommercial-1.0.0`). It is source-available and free to use, modify, and share for noncommercial purposes; commercial use is reserved to the author and requires written permission (contact: https://github.com/DiegoUA). See [LICENSE](LICENSE).
+
+Versions published up to commit `f5bfb824deaa42bd452fbdd648d815b21a38713e` were released under GPLv3 and remain available under that license.
 
 ---
 

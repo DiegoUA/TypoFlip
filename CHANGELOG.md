@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - Extended `.gitignore`: keystores, logs, archives, pytest cache.
+- License changed from GPLv3 to PolyForm Noncommercial 1.0.0 (commercial use reserved to the author).
 
 ### Fixed
 - Copy button label no longer sticks on "Copied!" after rapid taps.

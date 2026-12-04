@@ -3,7 +3,7 @@
 **Effective Date:** August 14, 2026
 
 ## Overview
-TypoFlip ("the Application") is an open-source layout converter, password generator, and text utility designed with a **privacy-first** philosophy. This Privacy Policy outlines our data practices for the Application.
+TypoFlip ("the Application") is a source-available layout converter, password generator, and text utility designed with a **privacy-first** philosophy. This Privacy Policy outlines our data practices for the Application.
 
 ---
 
@@ -33,8 +33,8 @@ Because TypoFlip does not collect any personal data whatsoever, the Application 
 
 ---
 
-## Open Source Verification
-TypoFlip is transparent and open-source. Users and security researchers can review the complete source code at any time:
+## Source-Available Verification
+TypoFlip is transparent and source-available. Users and security researchers can review the complete source code at any time:
 [https://github.com/DiegoUA/TypoFlip](https://github.com/DiegoUA/TypoFlip)
 
 ---

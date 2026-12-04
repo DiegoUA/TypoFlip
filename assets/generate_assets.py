@@ -1,6 +1,6 @@
 import os
 
-import pymupdf as fitz  # PyMuPDF import
+import pymupdf as fitz  # Build-time tool only; PyMuPDF is AGPL-3.0 and is not bundled in the APK.
 from PIL import Image, ImageDraw
 
 
