@@ -1,6 +1,8 @@
 import os
+from pathlib import Path
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.core.clipboard import Clipboard
 from kivy.clock import Clock
 from kivy.metrics import dp
@@ -10,10 +12,34 @@ from kivy.utils import platform, platform as kivy_platform
 from kivy.logger import Logger
 
 from engines.layout_converter import LayoutConverterEngine
+from engines.privacy import load_privacy_mode, save_privacy_mode, should_mask
 from theme import MaterialButton, MaterialTextInput, MaterialTheme, ThemeManager
 
 COPY_LABEL = 'Copy to Clipboard'
 CLIPBOARD_CLEAR_SECONDS = 60
+PASSWORD_MASK = '\u2022'
+
+
+def _set_android_flag_secure(enable: bool) -> None:
+    if platform != 'android':
+        return
+    try:
+        from android.runnable import run_on_ui_thread
+        from jnius import autoclass
+
+        @run_on_ui_thread
+        def _apply_flag_secure(secure_enabled):
+            PythonActivity = autoclass('org.kivy.android.PythonActivity')
+            LayoutParams = autoclass('android.view.WindowManager$LayoutParams')
+            window = PythonActivity.mActivity.getWindow()
+            if secure_enabled:
+                window.addFlags(LayoutParams.FLAG_SECURE)
+            else:
+                window.clearFlags(LayoutParams.FLAG_SECURE)
+
+        _apply_flag_secure(bool(enable))
+    except Exception:
+        Logger.exception('TypoFlip: failed to update FLAG_SECURE')
 
 # Android 16 style: let the system manage safe-area and resize with keyboard.
 ThemeManager.set_mode('dark')
@@ -89,9 +115,15 @@ class TypoFlipApp(App):
     _reset_event = None
     _clear_event = None
 
+    def _settings_path(self) -> Path:
+        return Path(self.user_data_dir) / 'settings.json'
+
     def build(self):
         self.title = 'TypoFlip - Layout Converter'
         self.converter = LayoutConverterEngine()
+        self.privacy_mode = load_privacy_mode(self._settings_path())
+        self.input_revealed = False
+        self.output_revealed = False
 
         theme = MaterialTheme.current()
         self.base_padding = [dp(12), dp(12), dp(12), dp(12)]
@@ -103,9 +135,25 @@ class TypoFlipApp(App):
         )
         self.root_layout = root
 
+        top_bar = BoxLayout(
+            size_hint=(0.96, None),
+            height=dp(42),
+            pos_hint={'center_x': 0.5},
+        )
+        self.privacy_btn = MaterialButton(
+            text='Privacy mode: OFF',
+            size_hint=(1, 1),
+            on_press=self.toggle_privacy_mode,
+            font_size=dp(14),
+            theme_color=theme.surface_muted,
+        )
+        top_bar.add_widget(self.privacy_btn)
+
+        input_container = FloatLayout(size_hint_y=0.50)
         self.input_field = MaterialTextInput(
             multiline=True,
-            size_hint_y=0.54,
+            size_hint=(1, 1),
+            pos_hint={'x': 0, 'y': 0},
             hint_text='Enter or paste text here',
             font_size=theme.input_font_size,
             foreground_color=theme.text,
@@ -114,7 +162,19 @@ class TypoFlipApp(App):
             background_color=(0, 0, 0, 0),
             fill_color=theme.surface,
             halign='left',
+            password_mask=PASSWORD_MASK,
         )
+        self.input_reveal_btn = MaterialButton(
+            text='Show',
+            size_hint=(None, None),
+            size=(dp(68), dp(34)),
+            pos_hint={'right': 0.98, 'top': 0.96},
+            on_press=self.toggle_input_reveal,
+            font_size=dp(13),
+            theme_color=theme.surface_muted,
+        )
+        input_container.add_widget(self.input_field)
+        input_container.add_widget(self.input_reveal_btn)
 
         action_bar = BoxLayout(
             size_hint=(0.96, None),
@@ -140,27 +200,92 @@ class TypoFlipApp(App):
         action_bar.add_widget(self.copy_btn)
         action_bar.add_widget(clear_btn)
 
+        output_container = FloatLayout(size_hint_y=0.30)
         self.output_field = MaterialTextInput(
             multiline=True,
             readonly=True,
-            size_hint_y=0.30,
+            size_hint=(1, 1),
+            pos_hint={'x': 0, 'y': 0},
             font_size=theme.output_font_size,
             foreground_color=theme.text,
             background_color=(0, 0, 0, 0),
             fill_color=theme.surface_alternate,
             halign='left',
+            password_mask=PASSWORD_MASK,
         )
+        self.output_reveal_btn = MaterialButton(
+            text='Show',
+            size_hint=(None, None),
+            size=(dp(68), dp(34)),
+            pos_hint={'right': 0.98, 'top': 0.96},
+            on_press=self.toggle_output_reveal,
+            font_size=dp(13),
+            theme_color=theme.surface_muted,
+        )
+        output_container.add_widget(self.output_field)
+        output_container.add_widget(self.output_reveal_btn)
 
         self.input_field.bind(text=self._on_text_changed)
 
-        root.add_widget(self.input_field)
+        root.add_widget(top_bar)
+        root.add_widget(input_container)
         root.add_widget(action_bar)
-        root.add_widget(self.output_field)
+        root.add_widget(output_container)
+
+        self._apply_privacy_state()
 
         self._insets_watcher = AndroidInsetsWatcher(self._apply_system_insets)
         self._insets_watcher.start()
 
         return root
+
+    def _apply_privacy_state(self):
+        self.privacy_btn.text = (
+            'Privacy mode: ON' if self.privacy_mode else 'Privacy mode: OFF'
+        )
+        self.input_field.password = should_mask(
+            self.privacy_mode, self.input_revealed
+        )
+        self.output_field.password = should_mask(
+            self.privacy_mode, self.output_revealed
+        )
+        for btn, revealed in (
+            (self.input_reveal_btn, self.input_revealed),
+            (self.output_reveal_btn, self.output_revealed),
+        ):
+            btn.opacity = 1 if self.privacy_mode else 0
+            btn.disabled = not self.privacy_mode
+            btn.text = 'Hide' if revealed else 'Show'
+        _set_android_flag_secure(self.privacy_mode)
+
+    def _reset_reveal_state(self):
+        self.input_revealed = False
+        self.output_revealed = False
+        self._apply_privacy_state()
+
+    def toggle_privacy_mode(self, instance):
+        self.privacy_mode = not self.privacy_mode
+        save_privacy_mode(self._settings_path(), self.privacy_mode)
+        self._reset_reveal_state()
+
+    def toggle_input_reveal(self, instance):
+        if not self.privacy_mode:
+            return
+        self.input_revealed = not self.input_revealed
+        self._apply_privacy_state()
+
+    def toggle_output_reveal(self, instance):
+        if not self.privacy_mode:
+            return
+        self.output_revealed = not self.output_revealed
+        self._apply_privacy_state()
+
+    def on_pause(self):
+        self._reset_reveal_state()
+        return True
+
+    def on_stop(self):
+        self._reset_reveal_state()
 
     def _apply_system_insets(self, top_px, bottom_px):
         left, _old_top, right, _old_bottom = self.base_padding

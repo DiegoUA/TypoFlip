@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Normal / Privacy mode toggle on the main screen (persisted locally as a boolean flag only), with bullet masking, independent per-box Show/Hide reveal buttons, auto re-mask on pause/stop, and Android `FLAG_SECURE` in Privacy mode.
+
 ### Changed
 - Extended `.gitignore`: keystores, logs, archives, pytest cache.
 - License changed from GPLv3 to PolyForm Noncommercial 1.0.0 (commercial use reserved to the author).
@@ -13,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - Copy button label no longer sticks on "Copied!" after rapid taps.
+- `MaterialTextInput` text and cursor visibility in both dark and light themes (background fill no longer overwrites Kivy's trailing text `Color` or covers the cursor).
 
 ### Security
 - Copied text is flagged sensitive on Android 13+ (hidden from clipboard previews) and auto-cleared after 60 s if unchanged.

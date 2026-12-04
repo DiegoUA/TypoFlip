@@ -222,6 +222,10 @@ class MaterialTextInput(TextInput):
         # given a color here, so it fell back to a default that has no
         # guaranteed contrast against our custom-drawn dark surface --
         # that's the "dark text on dark background" bug.
+        if 'foreground_color' not in kwargs:
+            self.foreground_color = MaterialTheme.text()
+        if 'cursor_color' not in kwargs:
+            self.cursor_color = MaterialTheme.text()
         if 'hint_text_color' not in kwargs:
             self.hint_text_color = MaterialTheme.hint_text()
         if 'disabled_foreground_color' not in kwargs:
@@ -233,13 +237,17 @@ class MaterialTextInput(TextInput):
 
     def _update_canvas(self, *args):
         if self._fill_color is None:
-            with self.canvas.before:
-                self._fill_color = Color(*self.fill_color)
-                self._fill_rect = RoundedRectangle(
-                    size=self.size,
-                    pos=self.pos,
-                    radius=[MaterialTheme.field_radius()],
-                )
+            # Insert behind TextInput's style.kv instructions so our fill
+            # rectangle does not cover the cursor and our Color does not
+            # override the trailing foreground/hint Color before text draws.
+            self._fill_color = Color(*self.fill_color)
+            self._fill_rect = RoundedRectangle(
+                size=self.size,
+                pos=self.pos,
+                radius=[MaterialTheme.field_radius()],
+            )
+            self.canvas.before.insert(0, self._fill_color)
+            self.canvas.before.insert(1, self._fill_rect)
         else:
             self._fill_color.rgba = self.fill_color
             self._fill_rect.size = self.size
