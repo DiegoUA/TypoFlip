@@ -78,6 +78,18 @@ jobs:
           APP_VERSION: "0.1.${{ github.run_number }}"
           APP_ANDROID_NUMERIC_VERSION: "${{ github.run_number }}"
         run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER="$SDK_DIR/tools/bin/sdkmanager"
+          # Work around Buildozer stripping '-' from RC build-tools tags (e.g. 38.0.0-rc2 -> 38.0.0rc2)
+          # on a cold SDK cache by ensuring stable build-tools;36.0.0 is installed first.
+          if [ ! -d "$SDK_DIR/build-tools/36.0.0" ]; then
+            if [ ! -x "$SDKMANAGER" ]; then
+              buildozer -v android release || true
+            fi
+            if [ -x "$SDKMANAGER" ]; then
+              yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "build-tools;36.0.0"
+            fi
+          fi
           buildozer -v android release
 
       - name: Upload Build Artifacts
