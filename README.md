@@ -25,7 +25,7 @@ TypoFlip is a compact utility designed to solve the common real-world problem of
 The project is built with Python and Kivy, with a clean separation between app logic and styling. The UI is intentionally designed to feel closer to Android 16 native app patterns while staying maintainable for future changes.
 
 ## Key Features
-- Real-time conversion between Ukrainian and US QWERTY layouts.
+- Real-time bidirectional layout conversion across 19 languages (Ukrainian, Polish, German, French, Spanish, Italian, Portuguese, Czech, Slovak, Turkish, Greek, Hebrew, Arabic, Georgian, Bulgarian, Hungarian, Swedish/Finnish, Norwegian, Danish) and US QWERTY.
 - Normal and Privacy modes: Privacy mode masks both text boxes with bullets, provides independent per-box Show/Hide reveal controls, re-masks on pause/stop, and enables Android `FLAG_SECURE` (blocking screenshots and recents previews).
 - Local secure password generation with entropy-aware output.
 - One-tap clipboard actions with quick visual feedback, Android 13+ sensitive-content flagging (hidden from clipboard previews), and 60-second auto-clear if unchanged.

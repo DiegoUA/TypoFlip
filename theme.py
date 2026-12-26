@@ -2,10 +2,24 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from kivy.graphics import Color, RoundedRectangle
+from kivy.graphics import BindTexture, Color, RoundedRectangle
+from kivy.graphics.texture import Texture
 from kivy.metrics import dp
 from kivy.uix.button import Button
 from kivy.uix.textinput import TextInput
+
+_WHITE_TEXTURE = None
+
+
+def _get_white_texture():
+    """Return a cached 1x1 opaque white texture so RoundedRectangle never
+    inherits a previously bound Label glyph texture on OpenGL ES."""
+    global _WHITE_TEXTURE
+    if _WHITE_TEXTURE is None:
+        tex = Texture.create(size=(1, 1), colorfmt='rgba')
+        tex.blit_buffer(b'\xff\xff\xff\xff', colorfmt='rgba', bufferfmt='ubyte')
+        _WHITE_TEXTURE = tex
+    return _WHITE_TEXTURE
 
 
 @dataclass(frozen=True)
@@ -181,18 +195,21 @@ class MaterialButton(Button):
         h_padding = dp(12)
         self.text_size = (max(self.width - h_padding * 2, 0), self.height)
         if self._fill_color is None:
+            white_tex = _get_white_texture()
             with self.canvas.before:
                 self._shadow_color = Color(*MaterialTheme.shadow())
                 self._shadow_rect = RoundedRectangle(
                     size=(self.width, self.height),
                     pos=(self.x, self.y - dp(2)),
                     radius=[MaterialTheme.button_radius()],
+                    texture=white_tex,
                 )
                 self._fill_color = Color(*self.theme_color)
                 self._fill_rect = RoundedRectangle(
                     size=self.size,
                     pos=self.pos,
                     radius=[MaterialTheme.button_radius()],
+                    texture=white_tex,
                 )
         else:
             self._shadow_color.rgba = MaterialTheme.shadow()
@@ -241,13 +258,15 @@ class MaterialTextInput(TextInput):
             # rectangle does not cover the cursor and our Color does not
             # override the trailing foreground/hint Color before text draws.
             self._fill_color = Color(*self.fill_color)
+            self._fill_tex = BindTexture(texture=_get_white_texture(), index=0)
             self._fill_rect = RoundedRectangle(
                 size=self.size,
                 pos=self.pos,
                 radius=[MaterialTheme.field_radius()],
             )
             self.canvas.before.insert(0, self._fill_color)
-            self.canvas.before.insert(1, self._fill_rect)
+            self.canvas.before.insert(1, self._fill_tex)
+            self.canvas.before.insert(2, self._fill_rect)
         else:
             self._fill_color.rgba = self.fill_color
             self._fill_rect.size = self.size

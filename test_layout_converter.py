@@ -23,3 +23,14 @@ def test_conversion_preserves_length():
     engine = LayoutConverterEngine()
     out = engine.convert(src, mode="UKR_TO_ENG")
     assert len(out) == len(src)
+
+
+def test_round_trip_all_languages():
+    engine = LayoutConverterEngine()
+    for mode, mapping in KEYBOARD_MAPS.items():
+        if mode.endswith("_TO_ENG"):
+            reverse_mode = "ENG_TO_" + mode[:-7]
+            sample = mapping["src"]
+            converted = engine.convert(sample, mode=mode)
+            restored = engine.convert(converted, mode=reverse_mode)
+            assert restored == sample, f"Round-trip failed for {mode}"
